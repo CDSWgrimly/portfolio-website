@@ -20,7 +20,7 @@ jobs:
       
       - name: Configure SSH key and dynamic inventory
         run: |
-          mkdir -p ~/.SSH
+          mkdir -p ~/.ssh
           echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/deploy_key.pem
           chmod 600 ~/.ssh/deploy_key.pem
 
