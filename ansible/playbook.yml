@@ -5,7 +5,7 @@
 
   vars:
     repo_url: "https://github.com/CDSWgrimly/portfolio-website.git"
-    web_root: "var/www/html/portfolio-website"
+    web_root: "/var/www/html/portfolio-website"
 
   tasks:
     - name: Update apt cache and install Nginx and Git
