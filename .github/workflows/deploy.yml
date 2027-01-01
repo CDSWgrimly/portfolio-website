@@ -1,4 +1,4 @@
-name: Deploy website to AWS EC2 instance
+name: Deploy website to AWS EC2 instance (via Ansible)
 
 on:
   push:
@@ -8,12 +8,27 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Pull latest changes on EC2
-        uses: appleboy/ssh-action@v1.0.3
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      
+      - name: Set up Python and install Ansible
+        uses: actions/setup-python@v5
         with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            cd /var/www/html/portfolio-website
-            git pull origin main
+          python-version: "3.12"
+      - name: Install Ansible
+        run: pip install ansible-core
+      
+      - name: Configure SSH key and dynamic inventory
+        run: |
+          mkdir -p ~/.SSH
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/deploy_key.pem
+          chmod 600 ~/.ssh/deploy_key.pem
+
+          cat << EOF > ansible/inventory.ini
+          [webservers]
+          portfolio-server ansible_host=${{ secrets.EC2_HOST }} ansible_user=${{ secrets.EC2_USER }} ansible_ssh_private_key_file=~/.ssh/deploy_key.pem
+          EOF
+      
+      - name: Run Ansible Playbook
+        working-directory: ansible
+        run: ansible-playbook -i inventory.ini playbook.yml
