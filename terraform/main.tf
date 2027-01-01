@@ -67,34 +67,6 @@ resource "aws_instance" "web_server" {
   key_name               = var.key_name
   vpc_security_group_ids = [aws_security_group.web_sg.id]
 
-  user_data = <<-EOF
-            #!/bin/bash
-            apt-get update -y
-            apt-get install -y nginx git
-            git clone https://github.com/CDSWgrimly/portfolio-website.git /var/www/html/portfolio-website
-            chown -R ubuntu:ubuntu /var/www/html/portfolio-website
-
-            cat << 'NGINX' > /etc/nginx/sites-available/default
-            server {
-                listen 80 default_server;
-                listen [::]:80 default_server;
-                root /var/www/html/portfolio-website;
-                index index.html;
-                server_name _;
-
-                location / {
-                    try_files $uri $uri/ =404;
-                }
-
-                location ~ /\.git {
-                    deny all;
-                    return 404;
-                }
-            }
-            NGINX
-
-            systemctl restart nginx
-            EOF
   tags = {
     Name = "PortfolioWebServer"
   }

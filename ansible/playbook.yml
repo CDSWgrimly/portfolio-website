@@ -1,0 +1,52 @@
+---
+- name: Configure Portfolio Web Server
+  hosts: webservers
+  become: true
+
+  vars:
+    repo_url: "https://github.com/CDSWgrimly/portfolio-website.git"
+    web_root: "var/www/html/portfolio-website"
+
+  tasks:
+    - name: Update apt cache and install Nginx and Git
+      ansible.builtin.apt:
+        name:
+          - git
+          - nginx
+        state: present
+        update_cache: true
+    
+    - name: Clone portfolio repo
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ web_root }}"
+        version: main
+        force: true
+    
+    - name: Set ownership to ubuntu user
+      ansible.builtin.file:
+        path: "{{ web_root }}"
+        owner: ubuntu
+        group: ubuntu
+        recurse: true
+    
+    - name: Deploy Nginx site config
+      ansible.builtin.template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/sites-available/default
+        mode: "0644"
+      notify: Reload Nginx
+    
+    - name: Ensure Nginx is running and enabled on boot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+
+        
