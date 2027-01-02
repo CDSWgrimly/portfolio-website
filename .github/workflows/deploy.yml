@@ -1,4 +1,4 @@
-name: Deploy website to AWS EC2 instance (via Ansible)
+name: Deploy website to AWS EC2 instance (via Terraform & Ansible)
 
 on:
   push:
@@ -10,7 +10,21 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+
+      - name: Config AWS creds
+        uses: aws-actions/configure-aws-credentails@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: $ {{ secrets.AWS_SECRET_ACCESS_KEY}}
+          aws-region: us-east-2
       
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Init & Apply
+        working-directory: terraform
+        run: terraform init terraform apply -auto-approve
+
       - name: Set up Python and install Ansible
         uses: actions/setup-python@v5
         with:
